@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadea Chat</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body class="bg-gray-100 overflow-hidden">
+
+<div class="flex h-screen">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside
+    id="sidebar"
+    class="fixed md:static top-0 left-0 h-full w-[85%] sm:w-80 bg-white border-r border-gray-300 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out z-50">
+
+        <!-- USER -->
+
+        <div class="p-5 border-b border-gray-200 flex items-center gap-3">
+
+            <img
+                src="moi.jpeg"
+                class="w-12 h-12 rounded-full object-cover">
+
+            <div>
+
+                <h3
+                    id="username"
+                    class="font-bold text-gray-800"></h3>
+
+                <p
+                    id="useremail"
+                    class="text-sm text-gray-500"></p>
+
+                <p class="text-green-600 text-xs">
+
+                    ● En ligne
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Nouvelle conversation -->
+
+        <div class="p-3">
+
+            <button
+                id="newConversationBtn"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg">
+
+                + Nouvelle conversation
+
+            </button>
+
+        </div>
+
+        <!-- Recherche -->
+
+        <div class="p-3">
+
+            <div class="relative">
+
+                <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400"></i>
+
+                <input
+                    type="text"
+                    placeholder="Rechercher..."
+                    class="w-full pl-10 pr-3 py-2 rounded-lg border border-gray-300 outline-none focus:ring-2 focus:ring-indigo-500">
+
+            </div>
+
+        </div>
+
+        <!-- Conversations -->
+
+        <div
+            id="conversations"
+            class="flex-1 overflow-y-auto bg-white">
+
+        </div>
+
+        <!-- Déconnexion -->
+
+        <div class="border-t border-gray-200 p-3">
+
+            <a
+                href="#"
+                id="logoutBtn"
+                class="block text-center bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg">
+
+                Déconnexion
+
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- Overlay -->
+
+    <div
+        id="overlay"
+        class="hidden fixed inset-0 bg-black/40 z-40 md:hidden">
+
+    </div>
+
+    <!-- ================= CHAT ================= -->
+
+    <main class="flex-1 flex flex-col bg-gray-50">
+
+        <!-- HEADER -->
+
+        <header
+    class="bg-white border-b border-gray-300 p-4 flex items-center gap-3">
+
+    <!-- Menu mobile -->
+
+    <button
+        id="menuBtn"
+        class="md:hidden text-2xl text-gray-700">
+
+        <i class="fa-solid fa-bars"></i>
+
+    </button>
+
+    <!-- Retour -->
+
+    <button
+        id="backBtn"
+        class="hidden md:hidden text-2xl text-gray-700">
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+    </button>
+
+    <img
+        id="chatAvatar"
+        class="w-11 h-11 rounded-full object-cover">
+
+    <div>
+
+        <h2
+            id="chatTitle"
+            class="font-bold text-gray-800">
+
+            Conversation
+
+        </h2>
+
+        <p class="text-green-600 text-sm">
+
+            ● En ligne
+
+        </p>
+
+    </div>
+
+</header>
+        <!-- Messages -->
+
+        <section
+          id="messagesContainer"
+          class="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 bg-gray-100 space-y-4">
+        </section>
+
+        <!-- Input -->
+
+        <footer
+           class="bg-white border-t border-gray-300 p-3">
+
+           <form
+            id="messageForm"
+          class="flex items-center gap-2">
+
+           <input
+            id="messageInput"
+            type="text"
+            placeholder="Écrire un message..."
+            class="flex-1 border border-gray-300 rounded-full px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500">
+
+          <button
+            type="submit"
+            class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center">
+
+            <i class="fa-solid fa-paper-plane"></i>
+
+           </button>
+
+        </form>
+
+       </footer>
+    </main>
+
+</div>
+
+<!-- ================= MODAL ================= -->
+
+<div
+    id="userModal"
+    class="hidden fixed inset-0 bg-black/20 flex items-center justify-center p-4 z-[60]">
+
+    <div
+        class="bg-white rounded-xl w-full max-w-md shadow-2xl border border-gray-200">
+
+        <div
+            class="flex justify-between items-center p-4 border-b border-gray-200">
+
+            <h2
+                class="font-bold text-lg text-gray-800">
+
+                Nouvelle conversation
+
+            </h2>
+
+            <button
+                id="closeModal"
+                class="text-gray-500 hover:text-red-500 text-2xl transition">
+
+                ×
+
+            </button>
+
+        </div>
+
+        <div
+            id="usersList"
+            class="p-4 max-h-96 overflow-y-auto space-y-2 bg-white">
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JS -->
+
+<script src="js/conversations.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/newConversation.js"></script>
+<script src="js/displayUser.js"></script>
+<script src="js/logout.js"></script>
+
+<!-- MENU MOBILE -->
+
+<script>
+
+const menuBtn = document.getElementById("menuBtn");
+const backBtn = document.getElementById("backBtn");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+
+function openSidebar() {
+
+    sidebar.classList.remove("-translate-x-full");
+    overlay.classList.remove("hidden");
+
+}
+
+function closeSidebar() {
+
+    sidebar.classList.add("-translate-x-full");
+    overlay.classList.add("hidden");
+
+}
+
+menuBtn.addEventListener("click", openSidebar);
+
+overlay.addEventListener("click", closeSidebar);
+
+backBtn.addEventListener("click", openSidebar);
+
+// Fonction appelée après avoir sélectionné une conversation
+window.closeSidebarMobile = function () {
+
+    if (window.innerWidth < 768) {
+
+        closeSidebar();
+
+        menuBtn.classList.add("hidden");
+        backBtn.classList.remove("hidden");
+
+    }
+
+};
+
+window.showConversationList = function () {
+
+    if (window.innerWidth < 768) {
+
+        openSidebar();
+
+        menuBtn.classList.remove("hidden");
+        backBtn.classList.add("hidden");
+
+    }
+
+};
+
+</script>
