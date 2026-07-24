@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kadea Chat</title>
+
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("kadea-theme") === "dark") {
+                    document.documentElement.classList.add("dark");
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+
+    <style>
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        #appShell {
+            height: 100%;
+            height: 100dvh;
+        }
+
+        input, button, textarea {
+            font-size: 16px;
+        }
+
+        @media (min-width: 640px) {
+            input, button, textarea {
+                font-size: 0.875rem;
+            }
+        }
+
+        #mobileNav {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+
+        body.chat-open-mobile #mobileNav {
+            display: none;
+        }
+
+        body.chat-open-mobile #appShell {
+            padding-bottom: 0;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800">
+
+<div id="appShell" class="flex overflow-hidden pb-16 md:pb-0">
+
+    <!-- Sidebar desktop -->
+    <aside class="hidden md:flex w-[72px] bg-white border-r border-slate-200 flex-col items-center py-5 shrink-0">
+
+        <div class="flex flex-col items-center gap-5 flex-1">
+
+            <a href="chat.html"
+                class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm"
+                title="Messages">
+
+                <i class="fa-solid fa-comment-dots text-lg"></i>
+
+            </a>
+
+            <button
+                type="button"
+                class="w-11 h-11 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center transition"
+                title="Appels">
+
+                <i class="fa-solid fa-phone text-lg"></i>
+
+            </button>
+
+            <a href="profile.html"
+                class="w-11 h-11 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center transition"
+                title="Profil">
+
+                <i class="fa-solid fa-user text-lg"></i>
+
+            </a>
+
+        </div>
+
+        <div class="flex flex-col items-center gap-4">
+
+            <button
+                type="button"
+                data-theme-toggle
+                class="w-11 h-11 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center transition"
+                title="Changer le thème"
+                aria-label="Changer le thème">
+
+                <i class="fa-solid fa-moon text-lg"></i>
+
+            </button>
+
+            <button
+                id="logoutBtn"
+                type="button"
+                class="w-11 h-11 rounded-xl text-red-400 hover:bg-red-50 hover:text-red-600 flex items-center justify-center transition"
+                title="Déconnexion">
+
+                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- Liste des contacts -->
+    <section
+        id="contactsPanel"
+        class="flex flex-col w-full md:w-[320px] lg:w-[360px] shrink-0 bg-white border-r border-slate-200 min-h-0">
+
+        <div class="px-4 sm:px-5 pt-4 sm:pt-5 pb-3 sm:pb-4 border-b border-slate-100 shrink-0">
+
+            <div class="flex items-center justify-between mb-3 sm:mb-4 gap-2">
+
+                <div class="min-w-0">
+
+                    <h1 id="sidebarUserName" class="text-base sm:text-lg font-bold text-slate-900 truncate"></h1>
+
+                    <p class="text-xs sm:text-sm text-slate-500">
+
+                        Mon statut :
+                        <span class="text-indigo-600 font-medium">Actif</span>
+
+                    </p>
+
+                </div>
+
+                <a href="profile.html"
+                    class="w-10 h-10 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-indigo-600 flex items-center justify-center transition shrink-0"
+                    aria-label="Modifier le profil">
+
+                    <i class="fa-solid fa-pen text-sm"></i>
+
+                </a>
+
+            </div>
+
+            <div class="relative">
+
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+
+                <input
+                    id="contactSearch"
+                    type="search"
+                    placeholder="Rechercher un contact ou un message..."
+                    class="w-full bg-slate-100 rounded-full py-2.5 sm:py-2.5 pl-11 pr-4 text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/30">
+
+            </div>
+
+        </div>
+
+        <div id="contacts" class="flex-1 overflow-y-auto overscroll-contain min-h-0"></div>
+
+    </section>
+
+    <!-- Zone principale -->
+    <main
+        id="chatArea"
+        class="hidden md:flex flex-1 flex-col min-w-0 min-h-0 bg-white relative">
+
+        <!-- État vide (desktop) -->
+        <div id="emptyState" class="flex-1 flex flex-col items-center justify-center px-6 sm:px-8 text-center bg-slate-50">
+
+            <div class="w-16 sm:w-20 h-16 sm:h-20 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4 sm:mb-6">
+
+                <i class="fa-solid fa-comment-dots text-2xl sm:text-3xl"></i>
+
+            </div>
+
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">
+
+                Aucune conversation sélectionnée
+
+            </h2>
+
+            <p class="text-slate-500 text-sm max-w-md leading-relaxed">
+
+                Choisissez un contact dans la liste pour ouvrir ou démarrer une conversation.
+
+            </p>
+
+        </div>
+
+        <!-- Chat actif -->
+        <div id="chatPanel" class="hidden flex-1 flex flex-col min-h-0">
+
+            <header class="px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0 gap-2">
+
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+
+                    <button
+                        id="backToContacts"
+                        type="button"
+                        class="md:hidden w-10 h-10 rounded-lg text-slate-600 hover:bg-slate-100 flex items-center justify-center shrink-0"
+                        aria-label="Retour aux contacts">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                    </button>
+
+                    <div
+                        id="chatAvatar"
+                        class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-indigo-600 text-white flex items-center justify-center font-semibold text-sm shrink-0">
+
+                        ?
+
+                    </div>
+
+                    <div class="min-w-0">
+
+                        <h2 id="chatTitle" class="font-bold text-slate-900 truncate text-sm sm:text-base">
+
+                            Sélectionnez une conversation
+
+                        </h2>
+
+                        <p id="chatStatus" class="text-xs sm:text-sm text-emerald-500 font-medium">
+
+                            En ligne
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="flex items-center gap-1 sm:gap-2 text-slate-400 shrink-0">
+
+                    <div class="relative hidden sm:block">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+                        <input
+                            id="messageSearch"
+                            type="search"
+                            placeholder="Chercher dans la conversation..."
+                            class="w-44 lg:w-56 bg-slate-100 rounded-full py-2 pl-8 pr-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500/30">
+                    </div>
+
+                    <button
+                        id="messageSearchToggle"
+                        type="button"
+                        class="sm:hidden w-10 h-10 flex items-center justify-center hover:text-indigo-600 transition"
+                        aria-label="Rechercher dans les messages">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <button type="button" class="w-10 h-10 flex items-center justify-center hover:text-indigo-600 transition" aria-label="Appel vidéo">
+                        <i class="fa-solid fa-video"></i>
+                    </button>
+
+                    <button type="button" class="hidden sm:flex w-10 h-10 items-center justify-center hover:text-indigo-600 transition" aria-label="Appel">
+                        <i class="fa-solid fa-phone"></i>
+                    </button>
+
+                </div>
+
+            </header>
+
+            <div id="messageSearchMobileWrap" class="hidden sm:hidden px-3 py-2 border-b border-slate-200 bg-white shrink-0">
+                <input
+                    id="messageSearchMobile"
+                    type="search"
+                    placeholder="Chercher dans la conversation..."
+                    class="w-full bg-slate-100 rounded-full py-2.5 px-4 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30">
+            </div>
+
+            <section
+                id="messagesContainer"
+                class="flex-1 overflow-y-auto overscroll-contain px-3 sm:px-6 py-4 sm:py-6 bg-slate-50 space-y-4 min-h-0">
+
+            </section>
+
+            <footer class="px-3 sm:px-6 py-3 sm:py-4 border-t border-slate-200 bg-white shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4">
+
+                <form id="messageForm" class="flex items-center gap-2 sm:gap-3">
+
+                    <div class="flex-1 flex items-center bg-slate-100 rounded-full px-2 sm:px-4 py-1 min-w-0">
+
+                        <button type="button" class="hidden sm:flex w-9 h-9 items-center justify-center text-slate-400 hover:text-slate-600" aria-label="Joindre un fichier">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+
+                        <input
+                            id="messageInput"
+                            type="text"
+                            placeholder="Écrire un message..."
+                            class="flex-1 bg-transparent py-2.5 sm:py-2.5 px-2 text-base sm:text-sm outline-none min-w-0">
+
+                        <button type="button" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-600" aria-label="Emoji">
+                            <i class="fa-regular fa-face-smile"></i>
+                        </button>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="w-11 h-11 rounded-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white flex items-center justify-center shadow-sm transition shrink-0"
+                        aria-label="Envoyer">
+
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+
+                    </button>
+
+                </form>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Navigation mobile -->
+<nav
+    id="mobileNav"
+    class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 px-2 z-50">
+
+    <a href="chat.html" class="flex flex-col items-center gap-0.5 text-indigo-600 px-3 py-1.5 min-w-[64px]">
+        <i class="fa-solid fa-comment-dots text-lg"></i>
+        <span class="text-[10px] font-medium">Messages</span>
+    </a>
+
+    <a href="profile.html" class="flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1.5 min-w-[64px]">
+        <i class="fa-solid fa-user text-lg"></i>
+        <span class="text-[10px]">Profil</span>
+    </a>
+
+    <button
+        type="button"
+        data-theme-toggle
+        class="flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1.5 min-w-[64px]"
+        title="Changer le thème"
+        aria-label="Changer le thème">
+
+        <i class="fa-solid fa-moon text-lg"></i>
+        <span class="text-[10px]">Thème</span>
+
+    </button>
+
+    <button
+        id="logoutBtnMobile"
+        type="button"
+        class="flex flex-col items-center gap-0.5 text-red-400 px-3 py-1.5 min-w-[64px]">
+
+        <i class="fa-solid fa-right-from-bracket text-lg"></i>
+        <span class="text-[10px]">Quitter</span>
+
+    </button>
+
+</nav>
+
+<script src="Js/theme.js"></script>
+<script src="Js/API.js"></script>
+<script src="Js/maskUser.js"></script>
+<script src="Js/chat.js"></script>
+
+</body>
+
+</html>

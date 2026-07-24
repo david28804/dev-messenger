@@ -1,55 +1,48 @@
-const loginForm = document.querySelector("#loginForm");
+document.addEventListener("DOMContentLoaded", () => {
 
-loginForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+    const loginForm = document.querySelector("#loginForm");
 
-    const email = document.querySelector("#email").value.trim();
-    const password = document.querySelector("#password").value.trim();
-    const errorMessage = document.querySelector("#errorMessage");
+    if (!loginForm) return;
 
-    try {
-        const response = await fetch("https://kadea-chat-api.onrender.com/auth/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "x-api-key": "wksp_28b43e91a76ffab7bc5033acecfa5be7"
-            },
-            body: JSON.stringify({ email, password })
-        });
+    initPasswordToggles();
 
-        const result = await response.json();
+    loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
-        console.log("RÉPONSE API :", result);
+        const email = document.querySelector("#email").value.trim();
+        const password = document.querySelector("#password").value.trim();
+        const errorMessage = document.querySelector("#errorMessage");
 
-        if (!response.ok) {
+        try {
+            const { response, data } = await apiFetch("/auth/login", {
+                method: "POST",
+                body: JSON.stringify({ email, password }),
+            });
+
+            if (!response.ok) {
+                errorMessage.classList.remove("hidden");
+                errorMessage.textContent = data.message || "Erreur login";
+                return;
+            }
+
+            const token = data.data?.token || data.token;
+
+            if (!token) {
+                errorMessage.classList.remove("hidden");
+                errorMessage.textContent = "Token manquant dans la réponse API";
+                return;
+            }
+
+            localStorage.setItem("token", token);
+            localStorage.removeItem("user");
+
+            window.location.href = "loading.html";
+
+        } catch (error) {
+            console.error("Erreur login :", error);
             errorMessage.classList.remove("hidden");
-            errorMessage.textContent = result.message || "Erreur login";
-            return;
+            errorMessage.textContent = "Erreur serveur";
         }
+    });
 
-        // 🔥 IMPORTANT : TOKEN
-        const token =
-            result.data?.token ||
-            result.token;
-
-        if (!token) {
-            errorMessage.classList.remove("hidden");
-            errorMessage.textContent = "Token manquant dans la réponse API";
-            return;
-        }
-
-        localStorage.setItem("token", token);
-
-        // ⚠️ pas de user car API ne le renvoie pas
-        localStorage.removeItem("user");
-
-        console.log("TOKEN STOCKÉ :", token);
-
-        window.location.href = "loading.html";
-
-    } catch (error) {
-        console.error("Erreur login :", error);
-        errorMessage.classList.remove("hidden");
-        errorMessage.textContent = "Erreur serveur";
-    }
 });

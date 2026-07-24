@@ -1,72 +1,61 @@
-// Sélection du formulaire
-const registerForm = document.querySelector("#registerForm");
+document.addEventListener("DOMContentLoaded", () => {
 
-const errorMessage = document.querySelector("#errorMessage");
-const successMessage = document.querySelector("#successMessage");
+    const registerForm = document.querySelector("#registerForm");
 
-registerForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+    if (!registerForm) return;
 
-    // Reset messages
-    errorMessage.classList.add("hidden");
-    successMessage.classList.add("hidden");
+    const errorMessage = document.querySelector("#errorMessage");
+    const successMessage = document.querySelector("#successMessage");
 
-    const fullName = document.querySelector("#name").value.trim();
-    const email = document.querySelector("#email").value.trim();
-    const password = document.querySelector("#password").value;
-    const confirmPassword = document.querySelector("#confirmPassword").value;
+    initPasswordToggles();
 
-    // Validation front
-    if (!fullName || !email || !password || !confirmPassword) {
-        errorMessage.textContent = "Veuillez remplir tous les champs.";
-        errorMessage.classList.remove("hidden");
-        return;
-    }
+    registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
-    if (password !== confirmPassword) {
-        errorMessage.textContent = "Les mots de passe ne correspondent pas.";
-        errorMessage.classList.remove("hidden");
-        return;
-    }
+        errorMessage.classList.add("hidden");
+        successMessage.classList.add("hidden");
 
-    try {
-        const response = await fetch("https://kadea-chat-api.onrender.com/auth/register", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "x-api-key": "wksp_28b43e91a76ffab7bc5033acecfa5be7"
-            },
-            body: JSON.stringify({
-                fullName,
-                email,
-                password
-            })
-        });
+        const fullName = document.querySelector("#name").value.trim();
+        const email = document.querySelector("#email").value.trim();
+        const password = document.querySelector("#password").value;
+        const confirmPassword = document.querySelector("#confirmPassword").value;
 
-        const result = await response.json();
-
-        console.log("REGISTER RESULT :", result);
-
-        if (!response.ok) {
-            errorMessage.textContent = result.message || "Erreur lors de l'inscription";
+        if (!fullName || !email || !password || !confirmPassword) {
+            errorMessage.textContent = "Veuillez remplir tous les champs.";
             errorMessage.classList.remove("hidden");
             return;
         }
 
-        // ✅ SUCCESS UI (checkbox vert)
-        successMessage.classList.remove("hidden");
+        if (password !== confirmPassword) {
+            errorMessage.textContent = "Les mots de passe ne correspondent pas.";
+            errorMessage.classList.remove("hidden");
+            return;
+        }
 
-        // reset form
-        registerForm.reset();
+        try {
+            const { response, data } = await apiFetch("/auth/register", {
+                method: "POST",
+                body: JSON.stringify({ fullName, email, password }),
+            });
 
-        // redirect
-        setTimeout(() => {
-            window.location.href = "login.html";
-        }, 2000);
+            if (!response.ok) {
+                errorMessage.textContent = data.message || "Erreur lors de l'inscription";
+                errorMessage.classList.remove("hidden");
+                return;
+            }
 
-    } catch (error) {
-        console.error(error);
-        errorMessage.textContent = "Erreur serveur";
-        errorMessage.classList.remove("hidden");
-    }
+            successMessage.classList.remove("hidden");
+            registerForm.reset();
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 2000);
+
+        } catch (error) {
+            console.error(error);
+            errorMessage.textContent = "Erreur serveur";
+            errorMessage.classList.remove("hidden");
+        }
+    });
+
 });
